@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6657a8"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="头绪日记">
+<link rel="manifest" href="manifest.webmanifest">
+<title>头绪 · 偏头痛日记</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#27233a;background:#f6f4fb}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);max-width:620px;margin:auto}
+header{padding:24px 4px 12px}h1{font-size:26px;margin:0 0 5px}p.sub{color:#77718b;margin:0;font-size:13px}
+.card{background:white;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 5px 22px #34275a0d}
+.status{color:#7669a9;font-size:13px}.duration{font-size:30px;font-weight:700;margin:8px 0}
+button{border:0;border-radius:14px;padding:13px 17px;background:#6657a8;color:white;font-size:15px;font-weight:600}
+button.secondary{background:#eeeaf7;color:#51447f}button.danger{background:#f8e9ed;color:#a13f59}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{flex:1}
+label{display:block;font-size:13px;color:#625c73;margin:13px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #e4e0ed;border-radius:12px;background:#fff;font:inherit;color:#27233a}
+textarea{min-height:72px}.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{margin:0;background:#f3f0f8;padding:9px 11px;border-radius:20px;color:#514a65}.checks input{width:auto}
+h2{font-size:17px;margin:0 0 10px}.record{border-top:1px solid #eeeaf4;padding:12px 0}.muted{color:#817b90;font-size:12px}.hidden{display:none}.stats{display:flex;gap:10px}.stat{flex:1;background:#f3f0f9;border-radius:14px;padding:12px}.stat b{display:block;font-size:22px}
+nav{display:flex;gap:8px;margin:14px 0}nav button{flex:1;padding:11px 4px;font-size:13px}.active{background:#443775}
+</style></head>
+<body>
+<header><h1>头绪 · 偏头痛日记</h1><p class="sub">慢慢记录，帮助你看见自己的规律</p></header>
+<nav><button class="active" data-tab="home">记录</button><button class="secondary" data-tab="history">历史</button><button class="secondary" data-tab="stats">统计与备份</button></nav>
+<section id="home">
+<div class="card"><div class="status" id="state">当前没有进行中的发作</div><div class="duration" id="timer">准备好了</div><div class="actions"><button id="start">开始记录发作</button><button id="stop" class="secondary" disabled>结束发作</button></div></div>
+<div class="card"><h2>补充记录</h2>
+<label>发作开始时间</label><input id="started" type="datetime-local">
+<label>结束时间（可留空）</label><input id="ended" type="datetime-local">
+<label>疼痛程度（0–10）</label><input id="pain" type="range" min="0" max="10" value="5" oninput="painVal.textContent=this.value"><span id="painVal">5</span>
+<label>疼痛位置</label><select id="place"><option>额头</option><option>左侧</option><option>右侧</option><option>双侧</option><option>眼眶周围</option><option>后脑勺</option><option>其他</option></select>
+<label>症状</label><div class="checks" id="symptoms"></div>
+<label>可能诱因</label><div class="checks" id="triggers"></div>
+<label>药物 / 处理方式</label><input id="med" placeholder="例如：按医嘱服用的药物">
+<label>备注</label><textarea id="note" placeholder="当时的情况、效果等"></textarea>
+<div class="actions" style="margin-top:14px"><button id="save">保存记录</button><button id="clear" class="secondary">清空表单</button></div>
+</div></section>
+<section id="history" class="hidden"><div class="card"><h2>历史记录</h2><div id="records"></div></div></section>
+<section id="stats" class="hidden"><div class="card"><h2>记录概览</h2><div class="stats"><div class="stat"><span class="muted">总发作次数</span><b id="total">0</b></div><div class="stat"><span class="muted">本月次数</span><b id="month">0</b></div></div><div class="actions" style="margin-top:16px"><button id="export">导出备份 JSON</button><button id="importBtn" class="secondary">导入备份</button><input id="file" type="file" accept="application/json" class="hidden"></div><button id="wipe" class="danger" style="margin-top:14px;width:100%">删除全部记录</button></div></section>
+<script>
+const $=id=>document.getElementById(id), keys={symptoms:["恶心","呕吐","畏光","怕声音","视觉先兆","头晕","乏力","颈部不适"],triggers:["睡眠不足","压力","漏餐","饮酒","强光","天气变化","久坐看屏幕","经期相关"]};
+for(const [id,arr] of Object.entries(keys)) $(id).innerHTML=arr.map(x=>`<label><input type="checkbox" value="${x}"> ${x}</label>`).join("");
+let data=JSON.parse(localStorage.getItem("migraine-log-v1")||"[]"), current=null;
+function persist(){localStorage.setItem("migraine-log-v1",JSON.stringify(data));render()}
+function fmt(d){return d?new Date(d).toLocaleString("zh-CN",{hour12:false}):"未结束"}
+function render(){ $("records").innerHTML=data.slice().reverse().map(r=>`<div class="record"><b>${fmt(r.started)}</b><div class="muted">疼痛 ${r.pain}/10 · ${r.place} · ${r.ended?fmt(r.ended):"进行中"}</div><div>${(r.symptoms||[]).join("、")} ${(r.triggers||[]).join("、")}</div><div class="muted">${r.med||""} ${r.note||""}</div><button class="danger" onclick="del('${r.id}')">删除</button></div>`).join("")||'<p class="muted">还没有记录。</p>';
+$("total").textContent=data.length;$("month").textContent=data.filter(r=>new Date(r.started).getMonth()===new Date().getMonth()&&new Date(r.started).getFullYear()===new Date().getFullYear()).length;
+}
+window.del=id=>{if(confirm("删除这条记录？")){data=data.filter(r=>r.id!==id);persist()}};
+function selected(id){return [...$(id).querySelectorAll("input:checked")].map(x=>x.value)}
+function clearForm(){["started","ended","med","note"].forEach(id=>$(id).value="");$("pain").value=5;$("painVal").textContent="5";["symptoms","triggers"].forEach(id=>$(id).querySelectorAll("input").forEach(x=>x.checked=false))}
+$("start").onclick=()=>{if(current)return;current=new Date().toISOString();$("started").value=new Date().toISOString().slice(0,16);$("state").textContent="正在记录一次发作";$("timer").textContent="记录中";$("start").disabled=true;$("stop").disabled=false};
+$("stop").onclick=()=>{$("ended").value=new Date().toISOString().slice(0,16);$("state").textContent="发作已结束，记得保存";$("timer").textContent="已结束";$("stop").disabled=true};
+$("save").onclick=()=>{let s=$("started").value;if(!s){alert("请先填写发作开始时间，或点击“开始记录发作”。");return}data.push({id:String(Date.now()),started:new Date(s).toISOString(),ended:$("ended").value?new Date($("ended").value).toISOString():null,pain:+$("pain").value,place:$("place").value,symptoms:selected("symptoms"),triggers:selected("triggers"),med:$("med").value,note:$("note").value});persist();clearForm();current=null;$("state").textContent="记录已保存";$("timer").textContent="准备好了";$("start").disabled=false;$("stop").disabled=true;alert("已保存到本机浏览器。")};
+$("clear").onclick=clearForm;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>{x.className="secondary"});b.className="active";["home","history","stats"].forEach(x=>$(x).classList.toggle("hidden",x!==b.dataset.tab));render()});
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="头绪偏头痛日记备份.json";a.click();URL.revokeObjectURL(a.href)};
+$("importBtn").onclick=()=>$("file").click();$("file").onchange=async e=>{try{let arr=JSON.parse(await e.target.files[0].text());if(!Array.isArray(arr))throw 0;if(confirm("导入会覆盖当前记录，继续吗？")){data=arr;persist();alert("导入成功")}}catch{alert("文件格式不正确")}};
+$("wipe").onclick=()=>{if(confirm("确定删除全部记录？此操作无法撤销。")){data=[];persist()}};
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script></body></html>
