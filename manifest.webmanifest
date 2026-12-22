@@ -2,7 +2,7 @@
   "id": "./",
   "name": "头绪 · 偏头痛日记",
   "short_name": "头绪日记",
-  "description": "轻点计时、快速补记，回顾自己的偏头痛记录。",
+  "description": "头绪偏头痛日记：一键记录、低光阅读与可选的计时角标。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",

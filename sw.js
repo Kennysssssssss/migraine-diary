@@ -1,6 +1,6 @@
 const SCOPE = self.registration.scope;
-const CACHE = 'touxu-diary-' + new URL(SCOPE).pathname + '-2.0.0';
-const URLS = ['./','./index.html','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png','./icon-192.png','./icon-512.png'].map(p=>new URL(p,SCOPE).href);
+const CACHE = 'touxu-diary-' + new URL(SCOPE).pathname + '-3.0.1';
+const URLS = ['./','./index.html','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./interface-v3.css','./interface-v3.js?v=3.0.0-r2','./mark-live.svg','./mark-saved.svg'].map(p=>new URL(p,SCOPE).href);
 self.addEventListener('install', e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(URLS.map(u=>new Request(u,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate', e=>e.waitUntil((async()=>{for(const key of await caches.keys()){if(key.startsWith('touxu-diary-'+new URL(SCOPE).pathname+'-')&&key!==CACHE)await caches.delete(key);else if(key==='tou-xu-v1'){const c=await caches.open(key);for(const r of await c.keys())if(r.url.startsWith(SCOPE))await c.delete(r)}}await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.startsWith(SCOPE))return;if(r.mode==='navigate'){e.respondWith((async()=>{const c=await caches.open(CACHE);try{const res=await fetch(r,{cache:'no-cache'});if(res.ok&&/^text\/html/i.test(res.headers.get('content-type')||'')){await c.put(URLS[0],res.clone());return res}return (await c.match(URLS[0]))||res}catch{return (await c.match(URLS[0]))||Response.error()}})());return}if(URLS.includes(r.url))e.respondWith((async()=>{const c=await caches.open(CACHE);return (await c.match(r))||fetch(r)})())});
