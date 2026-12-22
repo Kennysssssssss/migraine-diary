@@ -1,1 +1,17 @@
-{"name":"头绪 · 偏头痛日记","short_name":"头绪日记","start_url":"./","display":"standalone","background_color":"#f6f4fb","theme_color":"#6657a8","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "id": "./",
+  "name": "头绪 · 偏头痛日记",
+  "short_name": "头绪日记",
+  "description": "轻点计时、快速补记，回顾自己的偏头痛记录。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f7f4",
+  "theme_color": "#f8f7f4",
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
